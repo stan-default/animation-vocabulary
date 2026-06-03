@@ -21,12 +21,12 @@
     --line-soft: rgba(0,0,0,.055);
     --accent: #16a34a;
     --accent-soft: rgba(22,163,74,.35);
-    --obj-grad: linear-gradient(155deg, #ffffff, #e7e7ec);
-    --obj-line: rgba(0,0,0,.13);
+    --obj-grad: linear-gradient(155deg, #43434c, #232329);
+    --obj-line: rgba(0,0,0,.25);
     --bar: linear-gradient(180deg, #3a3a40, #74747c);
-    --track: #ececf0;
-    --placeholder-base: #e9e9ee;
-    --placeholder-hi: #f6f6f9;
+    --track: #e6e6ec;
+    --placeholder-base: #d7d9df;
+    --placeholder-hi: #eef0f4;
     --marker: rgba(0,0,0,.14);
     --grid: rgba(0,0,0,.045);
     --ease: cubic-bezier(.22,1,.36,1);
@@ -204,7 +204,7 @@
     width: 46px; height: 46px; border-radius: 13px;
     background: var(--obj-grad);
     border: 1px solid var(--obj-line);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 6px 16px rgba(0,0,0,.1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 8px 18px rgba(0,0,0,.18);
   }
   .dot { width: 18px; height: 18px; border-radius: 50%;
     background: var(--accent); box-shadow: 0 0 14px rgba(22,163,74,.35); }
@@ -515,12 +515,13 @@
 
   .tmorph { display: inline-flex; gap: 2px; font-family: "Geist Mono", monospace; font-size: 24px; font-weight: 500; }
   .tmorph .col { height: 30px; overflow: hidden; }
-  .tmorph .col span { display: block; height: 30px; line-height: 30px; }
+  .tmorph .col > span { display: block; }
+  .tmorph .col > span > span { display: block; height: 30px; line-height: 30px; }
   .d-tmorph { --anim: kf-tmorph; --dur: 2.2s; --count: infinite; --ease: cubic-bezier(.6,0,.2,1); }
   @keyframes kf-tmorph { 0%,20% { transform: translateY(0); } 45%,70% { transform: translateY(-30px); } 95%,100% { transform: translateY(-60px); } }
 
   .shimmer { width: 150px; }
-  .shimmer .line { height: 11px; border-radius: 6px; margin: 7px 0; overflow: hidden;
+  .shimmer .line { display: block; height: 11px; border-radius: 6px; margin: 7px 0; overflow: hidden;
     background: linear-gradient(90deg, var(--placeholder-base) 25%, var(--placeholder-hi) 50%, var(--placeholder-base) 75%); background-size: 280% 100%; }
   .shimmer .line.short { width: 60%; }
   .d-shimmer { --anim: kf-shimmer; --dur: 1.5s; --ease: linear; --count: infinite; }
@@ -530,7 +531,7 @@
   .ticker .strip span { display: block; height: 38px; line-height: 38px; text-align: center; }
   .ticker.tab .strip span { font-variant-numeric: tabular-nums; }
   .d-ticker { --anim: kf-ticker; --dur: 2.4s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
-  @keyframes kf-ticker { 0% { transform: translateY(0); } 100% { transform: translateY(-266px); } }
+  @keyframes kf-ticker { 0% { transform: translateY(0); } 100% { transform: translateY(-380px); } }
   .d-ticker-tab { --anim: kf-tickertab; --dur: 2.6s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
   @keyframes kf-tickertab { 0%,18% { transform: translateY(0); } 38%,52% { transform: translateY(-38px); } 72%,86% { transform: translateY(-76px); } 100% { transform: translateY(-114px); } }
 
@@ -671,7 +672,7 @@ const DATA = [
     { n:"Stagger", d:"Animate several items one after another with a small delay, creating a cascade.", h:`<span class="row"><i class="vbar anim d-stag" style="--delay:0s;height:48px"></i><i class="vbar anim d-stag" style="--delay:.08s;height:34px"></i><i class="vbar anim d-stag" style="--delay:.16s;height:56px"></i><i class="vbar anim d-stag" style="--delay:.24s;height:28px"></i><i class="vbar anim d-stag" style="--delay:.32s;height:44px"></i></span>` },
     { n:"Orchestration", d:"Coordinate multiple animations so they feel unified and intentional.", h:`<span class="row" style="gap:12px"><i class="obj anim d-orch" style="--delay:0s;width:34px;height:34px"></i><i class="obj anim d-orch" style="--delay:.1s;width:34px;height:34px"></i><i class="obj anim d-orch" style="--delay:.2s;width:34px;height:34px"></i></span>` },
     { n:"Delay", d:"Time before an animation begins, used to build anticipation and sequence elements.", h:`<span class="stack" style="flex-direction:row;gap:14px;justify-content:flex-start;padding-left:30px"><i class="dot anim d-delay" style="--delay:0s"></i><i class="dot anim d-delay" style="--delay:.45s;background:#9a9a9a;box-shadow:none"></i></span>`, s:"lead" },
-    { n:"Duration", d:"How long an animation takes from start to finish.", h:`<span class="stack" style="flex-direction:column;gap:16px;align-items:flex-start;padding-left:30px"><i class="dot anim d-dur" style="--dur:.6s"></i><i class="dot anim d-dur" style="--dur:1.6s;background:#9a9a9a;box-shadow:none"></i></span>`, s:"lead" },
+    { n:"Duration", d:"How long an animation takes from start to finish.", h:`<span style="display:flex;flex-direction:column;gap:22px;width:150px"><span style="position:relative;height:16px"><i class="anim d-dur" style="--dur:.6s;position:absolute;left:0;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px rgba(22,163,74,.4)"></i></span><span style="position:relative;height:16px"><i class="anim d-dur" style="--dur:1.6s;position:absolute;left:0;width:16px;height:16px;border-radius:50%;background:#9a9aa2"></i></span></span>` },
     { n:"Fill mode", d:"Whether an element keeps its first or last frame's styles before or after running.", h:`<i class="obj anim d-fill"></i><span class="lbl">forwards</span>`, s:"lead" },
     { n:"Stepped animation", d:"Motion divided into discrete intervals rather than a smooth transition.", h:`<i class="dot anim d-step"></i>`, s:"lead" },
   ]},
@@ -696,7 +697,7 @@ const DATA = [
   ]},
   { cat: "Scroll", items: [
     { n:"Scroll reveal", d:"Elements fade or slide into place as they enter the viewport.", h:`<span class="row" style="gap:8px;align-items:stretch;height:54px"><i class="anim d-screveal" style="--delay:0s;width:14px;background:#cdced4;border-radius:7px"></i><i class="anim d-screveal" style="--delay:.12s;width:14px;background:#8e8e96;border-radius:7px"></i><i class="anim d-screveal" style="--delay:.24s;width:14px;background:#2c2c33;border-radius:7px"></i></span>` },
-    { n:"Scroll-driven animation", d:"An animation whose progress is tied directly to scroll position.", h:`<span style="width:148px;height:8px;border-radius:5px;background:var(--track);overflow:hidden;border:1px solid var(--obj-line)"><i class="anim d-scdriven" style="display:block;height:100%;background:var(--accent)"></i></span><span class="lbl">scroll →</span>` },
+    { n:"Scroll-driven animation", d:"An animation whose progress is tied directly to scroll position.", h:`<span style="width:148px;height:8px;border-radius:5px;background:var(--track);overflow:hidden;border:1px solid var(--obj-line)"><i class="anim d-scdriven" style="display:block;height:100%;width:8%;background:var(--accent)"></i></span><span class="lbl">scroll →</span>` },
     { n:"Parallax", d:"Background and foreground move at different speeds while scrolling, creating depth.", h:`<i class="obj anim d-parallax-back" style="width:64px;height:64px;opacity:.4"></i><span class="stack"><i class="dot anim d-parallax-front"></i></span>` },
     { n:"Page transition", d:"An animation that plays when moving between pages or routes.", h:`<i class="obj anim d-page" style="width:90px;height:60px"></i>` },
     { n:"View transition", d:"The browser morphs between states while connecting matching elements.", h:`<i class="obj anim d-view"></i>` },
@@ -704,7 +705,7 @@ const DATA = [
   { cat: "Feedback & Interaction", items: [
     { n:"Hover effect", d:"Visual change when the cursor moves over an element.", h:`<i class="obj anim d-hover"></i>` },
     { n:"Press / Tap feedback", d:"A subtle scale-down when clicked, so it feels physical.", h:`<i class="obj anim d-press"></i>` },
-    { n:"Hold to confirm", d:"A progress indicator fills during a held press to confirm the action.", h:`<span style="width:130px;height:30px;border-radius:8px;background:var(--track);overflow:hidden;border:1px solid var(--obj-line);position:relative"><i class="anim d-hold" style="position:absolute;inset:0;background:linear-gradient(90deg,#84e3ad,#3a9d6b)"></i><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-family:Geist Mono">hold</span></span>` },
+    { n:"Hold to confirm", d:"A progress indicator fills during a held press to confirm the action.", h:`<span style="width:130px;height:30px;border-radius:8px;background:var(--track);overflow:hidden;border:1px solid var(--obj-line);position:relative"><i class="anim d-hold" style="position:absolute;left:0;top:0;bottom:0;width:8%;background:linear-gradient(90deg,#22c55e,#15803d)"></i><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-family:Geist Mono">hold</span></span>` },
     { n:"Drag", d:"Moving an element by grabbing it, often with momentum when released. This one is draggable.", h:`<i class="obj" data-drag></i>`, interactive:true },
     { n:"Drag to reorder", d:"Rearrange list items by dragging while others shift to accommodate.", h:`<span style="position:relative;width:120px;height:84px"><i class="anim d-reorder-a" style="position:absolute;top:0;left:0;right:0;height:24px;border-radius:8px;background:var(--accent)"></i><i class="anim d-reorder-b" style="position:absolute;top:30px;left:0;right:0;height:24px;border-radius:8px;background:#3a3a3a;border:1px solid var(--obj-line)"></i><i style="position:absolute;top:60px;left:0;right:0;height:24px;border-radius:8px;background:#2a2a2a;border:1px solid var(--obj-line)"></i></span>` },
     { n:"Swipe to dismiss", d:"Dragging an element off-screen to close it, like a drawer or toast.", h:`<i class="obj anim d-swipe" style="width:120px;height:38px"></i>` },
@@ -747,7 +748,7 @@ const DATA = [
     { n:"Mask", d:"Reveal parts of an element using a shape or gradient, with soft fadeable edges.", h:`<span class="anim d-mask mono" style="font-size:15px;color:#27272e">soft gradient mask</span>` },
     { n:"Before / after slider", d:"A draggable divider that wipes between two overlaid images. Drag it.", h:`<span class="ba auto" data-slider><span class="layer before">before</span><span class="layer after anim">after</span><span class="handle"></span></span>`, interactive:true },
     { n:"Line drawing", d:"An SVG path that draws itself in, like an invisible pen tracing it.", h:`<svg class="draw" viewBox="0 0 92 70"><path class="anim d-draw" pathLength="1" d="M6 50 C 22 6, 40 6, 46 36 S 70 66, 86 20"/></svg>` },
-    { n:"Text morph", d:"Character-by-character animation when text changes to emphasize new values.", h:`<span class="tmorph"><span class="col"><span class="anim d-tmorph">7</span></span><span class="col"><span class="anim d-tmorph" style="--delay:.1s">2</span></span><span class="col"><span class="anim d-tmorph" style="--delay:.2s">9</span></span></span>` },
+    { n:"Text morph", d:"Character-by-character animation when text changes to emphasize new values.", h:`<span class="tmorph"><span class="col"><span class="anim d-tmorph"><span>7</span><span>4</span><span>1</span></span></span><span class="col"><span class="anim d-tmorph" style="--delay:.1s"><span>2</span><span>9</span><span>5</span></span></span><span class="col"><span class="anim d-tmorph" style="--delay:.2s"><span>9</span><span>3</span><span>8</span></span></span></span>` },
     { n:"Skeleton / Shimmer", d:"A placeholder with a moving sheen shown while content loads.", h:`<span class="shimmer"><span class="line anim d-shimmer"></span><span class="line short anim d-shimmer" style="--delay:.1s"></span><span class="line anim d-shimmer" style="--delay:.2s"></span></span>` },
     { n:"Number ticker", d:"Digits rolling or counting up to a value.", h:`<span class="ticker"><span class="strip anim d-ticker">${digits10}</span></span>`, s:"" },
     { n:"Tabular numbers", d:"Fixed-width digits so numbers do not shift around as they change.", h:`<span class="ticker tab"><span class="strip anim d-ticker-tab">${tabStrip}</span></span>` },
