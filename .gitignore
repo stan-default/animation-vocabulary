@@ -4,3 +4,4 @@ node_modules/
 *.log
 preview.png
 _preview.png
+.vercel
