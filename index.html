@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Animation Vocabulary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  @property --pos { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+
+  :root {
+    --bg: #0a0a0a;
+    --bg-card: #111111;
+    --bg-stage: #0d0d0d;
+    --ink: #ededed;
+    --ink-mute: #8a8a8a;
+    --ink-faint: #5a5a5a;
+    --line: rgba(255,255,255,.09);
+    --line-soft: rgba(255,255,255,.05);
+    --accent: #84e3ad;
+    --obj-grad: linear-gradient(155deg, #2c2c2c, #161616);
+    --obj-line: rgba(255,255,255,.11);
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Geist", -apple-system, sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(900px 500px at 80% -10%, rgba(255,255,255,.035), transparent 60%),
+      radial-gradient(700px 400px at 0% 0%, rgba(132,227,173,.04), transparent 55%);
+  }
+
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(10,10,10,.72);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 11px; }
+  .brand .dotmark {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(132,227,173,.7);
+    align-self: center;
+  }
+  .brand h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand .count { font-size: 11px; color: var(--ink-faint); letter-spacing: 0; }
+  .spacer { flex: 1; }
+  .hint {
+    font-size: 11.5px; color: var(--ink-mute);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .hint .kbd {
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 2px 7px; color: var(--ink); font-size: 10.5px;
+  }
+
+  .toggle {
+    display: inline-flex; align-items: center; gap: 9px;
+    cursor: pointer; user-select: none;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.02);
+    border-radius: 999px;
+    padding: 7px 13px 7px 11px;
+    font-size: 12px; color: var(--ink-mute);
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .toggle:hover { border-color: rgba(255,255,255,.2); color: var(--ink); }
+  .toggle .sw {
+    width: 30px; height: 17px; border-radius: 999px;
+    background: rgba(255,255,255,.1); position: relative;
+    transition: background .25s var(--ease);
+    flex: none;
+  }
+  .toggle .sw::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #cfcfcf;
+    transition: transform .25s var(--ease), background .25s;
+  }
+  body.loop-all .toggle { color: var(--ink); border-color: rgba(132,227,173,.5); }
+  body.loop-all .toggle .sw { background: rgba(132,227,173,.35); }
+  body.loop-all .toggle .sw::after { transform: translateX(13px); background: var(--accent); }
+
+  /* ---------- intro ---------- */
+  .intro {
+    max-width: 1180px; margin: 0 auto; padding: 64px 28px 30px;
+  }
+  .intro .eyebrow {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .intro h2 {
+    font-size: clamp(30px, 5vw, 50px); font-weight: 500;
+    letter-spacing: -0.035em; line-height: 1.04; margin-top: 16px;
+    max-width: 16ch;
+  }
+  .intro p {
+    color: var(--ink-mute); font-size: 15px; margin-top: 18px; max-width: 52ch;
+  }
+  .intro a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft); }
+  .intro a:hover { border-color: var(--ink-mute); }
+
+  /* ---------- sections ---------- */
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 28px 120px; }
+
+  section { margin-top: 60px; scroll-margin-top: 80px; }
+  .sec-head {
+    display: flex; align-items: baseline; gap: 14px;
+    padding-bottom: 18px; margin-bottom: 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sec-head .idx { font-size: 12px; color: var(--ink-faint); }
+  .sec-head h3 { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
+  .sec-head .num { margin-left: auto; font-size: 11px; color: var(--ink-faint); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+    gap: 16px;
+  }
+
+  /* ---------- card ---------- */
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg-card);
+    overflow: hidden;
+    transition: border-color .25s, transform .25s var(--ease);
+  }
+  .card:hover { border-color: rgba(255,255,255,.18); }
+
+  .stage {
+    position: relative;
+    height: 132px;
+    background: var(--bg-stage);
+    border-bottom: 1px solid var(--line-soft);
+    display: grid; place-items: center;
+    overflow: hidden;
+  }
+  .stage::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(120% 120% at 50% 50%, #000, transparent 78%);
+    pointer-events: none;
+  }
+  .stage.lead { place-items: center start; padding-left: 30px; }
+
+  .meta { padding: 15px 16px 17px; }
+  .meta .name {
+    font-size: 13.5px; font-weight: 500; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .meta .tag {
+    margin-left: auto; font-size: 9.5px; letter-spacing: .06em;
+    color: var(--ink-faint); text-transform: uppercase;
+    border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px;
+  }
+  .meta .desc { font-size: 11.5px; color: var(--ink-mute); margin-top: 7px; line-height: 1.45; }
+
+  /* ---------- shared demo objects ---------- */
+  .obj {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: var(--obj-grad);
+    border: 1px solid var(--obj-line);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 18px rgba(0,0,0,.5);
+  }
+  .dot { width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 14px rgba(132,227,173,.55); }
+  .dot.ghost { background: rgba(255,255,255,.13); box-shadow: none; }
+  .bar { width: 13px; height: 16px; border-radius: 6px;
+    background: linear-gradient(180deg, #e9e9e9, #9a9a9a); align-self: end; }
+  .txt { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+  .lbl { position: absolute; bottom: 9px; left: 12px;
+    font-size: 9.5px; color: var(--ink-faint); font-family: "Geist Mono", monospace; }
+  .lbl-r { left: auto; right: 12px; }
+  .row { display: flex; align-items: flex-end; gap: 9px; }
+  .stack { position: absolute; inset: 0; display: grid; place-items: center; }
+
+  /* ============ TRIGGER LOGIC ============ */
+  .anim { animation-name: none; }
+  .card.run .anim,
+  body.loop-all .anim {
+    animation-duration: var(--dur, .8s);
+    animation-timing-function: var(--ease, cubic-bezier(.22,1,.36,1));
+    animation-delay: var(--delay, 0s);
+    animation-iteration-count: var(--count, 1);
+    animation-direction: var(--dir, normal);
+    animation-fill-mode: var(--fill, both);
+    animation-name: var(--anim);
+  }
+  body.loop-all .anim { animation-iteration-count: var(--loopcount, infinite); }
+
+  /* ============ KEYFRAMES + base states ============ */
+
+  /* -- entrances -- */
+  .d-fade   { --anim: kf-fade; }
+  @keyframes kf-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .d-slide  { --anim: kf-slide; }
+  @keyframes kf-slide { from { transform: translateX(-150px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  .d-scalein { --anim: kf-scalein; }
+  @keyframes kf-scalein { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .d-pop { --anim: kf-pop; --ease: cubic-bezier(.34,1.56,.64,1); }
+  @keyframes kf-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+
+  .d-reveal { --anim: kf-reveal; --dur: .9s; }
+  @keyframes kf-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+  .d-enterexit { --anim: kf-enterexit; --dur: 2s; }
+  @keyframes kf-enterexit {
+    0% { transform: scale(.6) translateY(8px); opacity: 0; }
+    20%,70% { transform: scale(1) translateY(0); opacity: 1; }
+    100% { transform: scale(.6) translateY(8px); opacity: 0; }
+  }
+
+  /* -- sequencing -- */
+  .d-keys { --anim: kf-keys; --dur: 1.8s; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-keys {
+    0% { transform: translateX(-58px) rotate(0); }
+    50% { transform: translateX(0) rotate(180deg); background: var(--accent); }
+    100% { transform: translateX(58px) rotate(360deg); }
+  }
+  .d-tween { --anim: kf-travel; --dur: 1.6s; --ease: cubic-bezier(.4,0,.2,1); --dir: alternate; --count: infinite; }
+  @keyframes kf-travel { from { transform: translateX(0); } to { transform: translateX(128px); } }
+
+  .d-stag { --anim: kf-rise; --dur: .9s; }
+  @keyframes kf-rise { from { transform: translateY(34px) scaleY(.2); opacity: 0; } to { transform: translateY(0) scaleY(1); opacity: 1; } }
+
+  .d-orch { --anim: kf-orch; --dur: 1.4s; --ease: cubic-bezier(.34,1.3,.5,1); }
+  @keyframes kf-orch {
+    0% { transform: translateY(16px) scale(.6); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .d-delay { --anim: kf-travel; --dur: .7s; }
+
+  .d-dur { --anim: kf-travel; }
+
+  .d-fill { --anim: kf-fillpos; --dur: 1s; --fill: forwards; }
+  @keyframes kf-fillpos { from { transform: translateX(0); } to { transform: translateX(110px); } }
+
+  .d-step { --anim: kf-travel; --dur: 1.4s; --ease: steps(6, end); --dir: alternate; --count: infinite; }
+
+  /* -- transforms -- */
+  .d-translate { --anim: kf-translate; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-translate { 0% { transform: translate(-30px,0); } 50% { transform: translate(30px,-22px); } 100% { transform: translate(30px,22px); } }
+
+  .d-scale { --anim: kf-scale; --dur: 1.2s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-scale { from { transform: scale(.55); } to { transform: scale(1.15); } }
+
+  .d-rotate { --anim: kf-rotate; --dur: 1.6s; --ease: linear; --count: infinite; }
+  @keyframes kf-rotate { to { transform: rotate(360deg); } }
+
+  .d-skew { --anim: kf-skew; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-skew { from { transform: skewX(-22deg); } to { transform: skewX(22deg); } }
+
+  .scene3d { perspective: 460px; }
+  .d-flip { --anim: kf-flip; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.5,0,.3,1); transform-style: preserve-3d; }
+  @keyframes kf-flip { 0%,15% { transform: rotateY(0); } 60%,75% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+
+  .d-persp { --anim: kf-persp; --dur: 2s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-persp { from { transform: rotateX(-38deg) rotateY(-30deg); } to { transform: rotateX(38deg) rotateY(30deg); } }
+
+  .origin-tl { transform-origin: top left; }
+  .d-origin { --anim: kf-rotate; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.45,0,.55,1); }
+
+  .origin-br { transform-origin: bottom right; }
+  .d-originaware { --anim: kf-scalein; --dur: .55s; --dir: alternate; --count: infinite; }
+
+  /* -- transitions between states -- */
+  .d-cf-a { --anim: kf-cf-out; --dur: 1.6s; --dir: alternate; --count: infinite; }
+  .d-cf-b { --anim: kf-cf-in;  --dur: 1.6s; --dir: alternate; --count: infinite; }
+  @keyframes kf-cf-out { 0%,40% { opacity: 1; } 60%,100% { opacity: 0; } }
+  @keyframes kf-cf-in  { 0%,40% { opacity: 0; } 60%,100% { opacity: 1; } }
+
+  .d-continuity { --anim: kf-continuity; --dur: 1.8s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-continuity {
+    from { width: 40px; height: 40px; border-radius: 12px; }
+    to { width: 110px; height: 30px; border-radius: 30px; }
+  }
+
+  .d-morph { --anim: kf-morph; --dur: 2.2s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-morph {
+    0%,12% { width: 34px; height: 34px; border-radius: 50%; }
+    40%,60% { width: 116px; height: 32px; border-radius: 18px; }
+    88%,100% { width: 34px; height: 34px; border-radius: 50%; }
+  }
+
+  .d-shared { --anim: kf-shared; --dur: 2s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-shared {
+    from { transform: translate(-58px,28px) scale(.42); border-radius: 9px; }
+    to { transform: translate(0,0) scale(1); border-radius: 16px; }
+  }
+
+  .d-layout { --anim: kf-layout; --dur: 1.4s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-layout { from { flex: 0 0 26px; } to { flex: 0 0 96px; } }
+
+  .accord { width: 132px; }
+  .accord .panel { overflow: hidden; }
+  .d-accordion { --anim: kf-accordion; --dur: 1.5s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-accordion { from { height: 0; opacity: .2; } to { height: 46px; opacity: 1; } }
+
+  .d-dir { --anim: kf-dir; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-dir {
+    0%,12% { transform: translateX(0); }
+    44%,56% { transform: translateX(-60px); }
+    88%,100% { transform: translateX(0); }
+  }
+
+  /* -- scroll -- */
+  .d-screveal { --anim: kf-rise; --dur: 1s; }
+  .d-scdriven { --anim: kf-fillbar; --dur: 1.8s; --ease: linear; --dir: alternate; --count: infinite; }
+  @keyframes kf-fillbar { from { width: 6%; } to { width: 100%; } }
+
+  .d-parallax-back { --anim: kf-paraback; --dur: 2.4s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  .d-parallax-front { --anim: kf-parafront; --dur: 2.4s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-paraback { from { transform: translateX(26px); } to { transform: translateX(-26px); } }
+  @keyframes kf-parafront { from { transform: translateX(58px); } to { transform: translateX(-58px); } }
+
+  .d-page { --anim: kf-page; --dur: 2s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-page {
+    0%,10% { transform: translateX(0); opacity: 1; }
+    40% { transform: translateX(-130px); opacity: 0; }
+    45% { transform: translateX(130px); opacity: 0; }
+    75%,100% { transform: translateX(0); opacity: 1; }
+  }
+
+  .d-view { --anim: kf-view; --dur: 2.2s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-view {
+    from { transform: translate(-46px,0) scale(.6); border-radius: 50%; background: #9a9a9a; }
+    to { transform: translate(46px,0) scale(1); border-radius: 14px; background: linear-gradient(155deg,#3a3a3a,#1a1a1a); }
+  }
+
+  /* -- feedback -- */
+  .d-hover { --anim: kf-lift; --dur: .9s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-lift { from { transform: translateY(0); box-shadow: 0 8px 18px rgba(0,0,0,.5); } to { transform: translateY(-10px); box-shadow: 0 20px 34px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12); } }
+
+  .d-press { --anim: kf-press; --dur: 1s; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-press { 0%,100% { transform: scale(1); } 18%,30% { transform: scale(.86); filter: brightness(.8); } }
+
+  .d-hold { --anim: kf-fillbar; --dur: 1.6s; --ease: linear; --dir: alternate; --count: infinite; }
+
+  .d-drag-demo { --anim: kf-dragdemo; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-dragdemo {
+    0% { transform: translateX(-50px); } 35% { transform: translateX(50px); }
+    50% { transform: translateX(62px); } 65% { transform: translateX(50px); }
+    100% { transform: translateX(-50px); }
+  }
+
+  .d-reorder-a { --anim: kf-reorderA; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  .d-reorder-b { --anim: kf-reorderB; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-reorderA { 0%,15% { transform: translateY(0); } 50%,65% { transform: translateY(34px); } 100% { transform: translateY(0); } }
+  @keyframes kf-reorderB { 0%,15% { transform: translateY(0); } 50%,65% { transform: translateY(-34px); } 100% { transform: translateY(0); } }
+
+  .d-swipe { --anim: kf-swipe; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-swipe { 0%,20% { transform: translateX(0); opacity: 1; } 60%,100% { transform: translateX(150px); opacity: 0; } }
+
+  .d-rubber { --anim: kf-rubber; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-rubber {
+    0%,10% { transform: translateX(0); }
+    40% { transform: translateX(40px); }
+    55% { transform: translateX(50px); }
+    70% { transform: translateX(40px); }
+    100% { transform: translateX(0); }
+  }
+
+  .d-shake { --anim: kf-shake; --dur: .5s; --count: infinite; }
+  @keyframes kf-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+
+  .d-ripple { --anim: kf-ripple; --dur: 1.4s; --count: infinite; --ease: cubic-bezier(.2,.6,.3,1); }
+  @keyframes kf-ripple { 0% { transform: scale(0); opacity: .55; } 100% { transform: scale(3.6); opacity: 0; } }
+
+  /* -- easing (shared travel) -- */
+  .d-ease       { --anim: kf-travel; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  .d-easeout    { --anim: kf-travel; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(0,0,.2,1); }
+  .d-easein     { --anim: kf-travel; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,1,1); }
+  .d-easeinout  { --anim: kf-travel; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  .d-linear     { --anim: kf-travel; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: linear; }
+  .d-cubic      { --anim: kf-travel; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.34,1.56,.64,1); }
+  .d-asym       { --anim: kf-travel; --dur: 1.3s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.9,0,.1,1); }
+
+  /* -- springs (approximated via linear() / multi-stop) -- */
+  .d-spring { --anim: kf-spring; --dur: 1.4s; --count: infinite; --ease: linear; }
+  @keyframes kf-spring {
+    0% { transform: translateX(-60px); } 10% { transform: translateX(-60px); }
+    45% { transform: translateX(64px); } 60% { transform: translateX(54px); }
+    72% { transform: translateX(62px); } 84% { transform: translateX(58px); } 100% { transform: translateX(60px); }
+  }
+  .d-stiff { --anim: kf-stiff; --dur: 1.2s; --count: infinite; --ease: linear; }
+  @keyframes kf-stiff { 0%,8% { transform: translateX(-60px); } 30% { transform: translateX(66px); } 40% { transform: translateX(56px); } 48% { transform: translateX(60px); } 100% { transform: translateX(60px); } }
+  .d-damp { --anim: kf-damp; --dur: 2s; --count: infinite; --ease: linear; }
+  @keyframes kf-damp {
+    0%,6% { transform: translateX(-60px); } 28% { transform: translateX(70px); } 42% { transform: translateX(-30px); }
+    54% { transform: translateX(45px); } 66% { transform: translateX(-15px); } 78% { transform: translateX(25px); }
+    88% { transform: translateX(-5px); } 100% { transform: translateX(10px); }
+  }
+  .d-mass { --anim: kf-spring; --dur: 2.6s; --count: infinite; --ease: linear; }
+  .d-bounce { --anim: kf-bounce; --dur: 1.6s; --count: infinite; }
+  @keyframes kf-bounce {
+    0% { transform: translateY(-44px) scaleY(1); }
+    35% { transform: translateY(34px) scaleY(1); }
+    42% { transform: translateY(40px) scaleY(.6); }
+    50% { transform: translateY(34px) scaleY(1); }
+    70% { transform: translateY(-6px); } 85% { transform: translateY(34px); } 100% { transform: translateY(-44px); }
+  }
+  .d-perceptual { --anim: kf-perceptual; --dur: 1.8s; --count: infinite; --ease: linear; }
+  @keyframes kf-perceptual { 0%,6% { transform: translateX(-60px); } 32% { transform: translateX(62px); } 40% { transform: translateX(58px); } 46%,100% { transform: translateX(60px); } }
+  .d-momentum { --anim: kf-momentum; --dur: 1.9s; --count: infinite; --ease: cubic-bezier(.1,.6,.2,1); }
+  @keyframes kf-momentum { 0% { transform: translateX(-62px); } 30% { transform: translateX(20px); } 100% { transform: translateX(62px); } }
+  .d-velocity { --anim: kf-velocity; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.2,.8,.2,1); }
+  @keyframes kf-velocity { 0% { transform: translateX(-62px) scaleX(1); } 25% { transform: translateX(0) scaleX(1.5); } 50% { transform: translateX(62px) scaleX(1); } 100% { transform: translateX(62px); } }
+  .d-interrupt { --anim: kf-interrupt; --dur: 2s; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-interrupt {
+    0% { transform: translate(-58px,0); } 30% { transform: translate(10px,0); }
+    45% { transform: translate(20px,-30px); } 80%,100% { transform: translate(58px,-30px); }
+  }
+
+  /* -- looping / ambient -- */
+  .marquee-wrap { width: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent); mask-image: linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent); }
+  .marquee-wrap .track { display: inline-flex; gap: 22px; white-space: nowrap; will-change: transform; }
+  .d-marquee { --anim: kf-marquee; --dur: 6s; --ease: linear; --count: infinite; }
+  @keyframes kf-marquee { to { transform: translateX(-50%); } }
+
+  .d-loop { --anim: kf-rotate; --dur: 1.4s; --ease: linear; --count: infinite; }
+
+  .d-alt { --anim: kf-travel; --dur: 1s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+
+  .orbit-c { position: relative; width: 84px; height: 84px; }
+  .orbit-c .center { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; background: #444; }
+  .d-orbit { --anim: kf-orbit; --dur: 2.4s; --ease: linear; --count: infinite; position: absolute; top: 0; left: 50%; margin-left: -8px; }
+  @keyframes kf-orbit { from { transform: rotate(0) translateY(34px) rotate(0); } to { transform: rotate(360deg) translateY(34px) rotate(-360deg); } }
+
+  .d-pulse { --anim: kf-pulse; --dur: 1.5s; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .55; } }
+
+  .d-float { --anim: kf-float; --dur: 2.4s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.6,1); }
+  @keyframes kf-float { from { transform: translateY(-10px); } to { transform: translateY(10px); } }
+
+  .d-idle { --anim: kf-idle; --dur: 3.4s; --count: infinite; --ease: cubic-bezier(.4,0,.6,1); }
+  @keyframes kf-idle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.06) rotate(2deg); } }
+
+  /* -- polish & effects -- */
+  .d-blur { --anim: kf-blur; --dur: 1.8s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-blur { from { filter: blur(9px); opacity: .5; } to { filter: blur(0); opacity: 1; } }
+
+  .d-clip { --anim: kf-clip; --dur: 2.2s; --count: infinite; --ease: cubic-bezier(.5,0,.5,1); }
+  @keyframes kf-clip {
+    0%,100% { clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+    50% { clip-path: polygon(50% 0,100% 100%,0 100%,0 100%); }
+  }
+
+  .d-mask { --anim: kf-mask; --dur: 2s; --count: infinite; --ease: linear;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+    -webkit-mask-size: 240% 100%; mask-size: 240% 100%; }
+  @keyframes kf-mask { from { -webkit-mask-position: 140% 0; mask-position: 140% 0; } to { -webkit-mask-position: -40% 0; mask-position: -40% 0; } }
+
+  /* before/after slider */
+  .ba { position: relative; width: 150px; height: 84px; border-radius: 12px; overflow: hidden; border: 1px solid var(--obj-line); cursor: ew-resize; }
+  .ba .layer { position: absolute; inset: 0; display: grid; place-items: center; font-family: "Geist Mono", monospace; font-size: 12px; }
+  .ba .before { background: linear-gradient(135deg,#3a3a3a,#1c1c1c); color: #cfcfcf; }
+  .ba .after { background: linear-gradient(135deg, #84e3ad, #3a9d6b); color: #06281a;
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  .ba.auto .after { --anim: kf-wipe; --dur: 2.4s; --count: infinite; --dir: alternate; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-wipe { from { --pos: 22%; } to { --pos: 80%; } }
+  .ba .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; background: #fff; transform: translateX(-1px); }
+  .ba .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+  .d-draw { --anim: kf-draw; --dur: 2s; --count: infinite; --ease: cubic-bezier(.5,0,.5,1); stroke-dasharray: 1; }
+  @keyframes kf-draw { 0% { stroke-dashoffset: 1; } 55%,100% { stroke-dashoffset: 0; } }
+
+  .tmorph { display: inline-flex; gap: 2px; font-family: "Geist Mono", monospace; font-size: 24px; font-weight: 500; }
+  .tmorph .col { height: 30px; overflow: hidden; }
+  .tmorph .col span { display: block; height: 30px; line-height: 30px; }
+  .d-tmorph { --anim: kf-tmorph; --dur: 2.2s; --count: infinite; --ease: cubic-bezier(.6,0,.2,1); }
+  @keyframes kf-tmorph { 0%,20% { transform: translateY(0); } 45%,70% { transform: translateY(-30px); } 95%,100% { transform: translateY(-60px); } }
+
+  .shimmer { width: 150px; }
+  .shimmer .line { height: 11px; border-radius: 6px; margin: 7px 0; overflow: hidden;
+    background: linear-gradient(90deg, #1c1c1c 25%, #333 50%, #1c1c1c 75%); background-size: 280% 100%; }
+  .shimmer .line.short { width: 60%; }
+  .d-shimmer { --anim: kf-shimmer; --dur: 1.5s; --ease: linear; --count: infinite; }
+  @keyframes kf-shimmer { from { background-position: 200% 0; } to { background-position: -80% 0; } }
+
+  .ticker { height: 38px; overflow: hidden; font-family: "Geist Mono", monospace; font-size: 30px; font-weight: 500; }
+  .ticker .strip span { display: block; height: 38px; line-height: 38px; text-align: center; }
+  .ticker.tab .strip span { font-variant-numeric: tabular-nums; }
+  .d-ticker { --anim: kf-ticker; --dur: 2.4s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-ticker { 0% { transform: translateY(0); } 100% { transform: translateY(-266px); } }
+  .d-ticker-tab { --anim: kf-tickertab; --dur: 2.6s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-tickertab { 0%,18% { transform: translateY(0); } 38%,52% { transform: translateY(-38px); } 72%,86% { transform: translateY(-76px); } 100% { transform: translateY(-114px); } }
+
+  .typer { font-family: "Geist Mono", monospace; font-size: 14px; white-space: nowrap; overflow: hidden; border-right: 2px solid var(--accent); width: 0; }
+  .d-type { --anim: kf-type, kf-caret; --dur: 2.4s, .7s; --ease: steps(20,end), steps(2,start);
+    --count: infinite, infinite; }
+  @keyframes kf-type { 0% { width: 0; } 70%,100% { width: 16ch; } }
+  @keyframes kf-caret { 50% { border-color: transparent; } }
+
+  /* -- performance -- */
+  .d-fps { --anim: kf-rotate; --dur: 1s; --ease: linear; --count: infinite; }
+  .d-jank { --anim: kf-travel; --dur: 1.4s; --ease: steps(7,end); --dir: alternate; --count: infinite; }
+  .d-drop { --anim: kf-drop; --dur: 1.6s; --count: infinite; --ease: linear; }
+  @keyframes kf-drop {
+    0% { transform: translateX(-60px); } 35% { transform: translateX(0); }
+    37% { transform: translateX(0); } 50% { transform: translateX(34px); }
+    100% { transform: translateX(60px); }
+  }
+  .d-comp-a { --anim: kf-compa; --dur: 1.8s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  .d-comp-b { --anim: kf-compb; --dur: 1.8s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-compa { from { transform: translateX(-34px) translateY(-12px); } to { transform: translateX(34px) translateY(-12px); } }
+  @keyframes kf-compb { from { transform: translateX(34px) translateY(12px); } to { transform: translateX(-34px) translateY(12px); } }
+  .d-willchange { --anim: kf-wc; --dur: 1.4s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); will-change: transform; }
+  @keyframes kf-wc { from { transform: scale(.7); box-shadow: 0 0 0 rgba(132,227,173,0); } to { transform: scale(1.1); box-shadow: 0 0 26px rgba(132,227,173,.4); } }
+  .d-thrash { --anim: kf-thrash; --dur: .55s; --count: infinite; --ease: linear; }
+  @keyframes kf-thrash { 0%,100% { width: 46px; } 20% { width: 60px; } 40% { width: 38px; } 60% { width: 58px; } 80% { width: 42px; } }
+
+  /* -- principles -- */
+  .d-purpose { --anim: kf-purpose; --dur: 2s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-purpose { 0%,10% { transform: translate(-46px,0) scale(1); } 55% { transform: translate(46px,0) scale(1); } 65%,80% { transform: translate(46px,0) scale(1.4); } 100% { transform: translate(46px,0) scale(1); } }
+  .d-anticip { --anim: kf-anticip; --dur: 1.7s; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-anticip { 0%,10% { transform: translateX(0); } 28% { transform: translateX(-22px); } 60% { transform: translateX(62px); } 100% { transform: translateX(0); } }
+  .d-follow-lead { --anim: kf-followlead; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.3,0,.2,1); }
+  .d-follow-tail { --anim: kf-followtail; --dur: 1.8s; --count: infinite; --ease: cubic-bezier(.3,0,.4,1.3); }
+  @keyframes kf-followlead { 0% { transform: translateX(-50px); } 55%,100% { transform: translateX(50px); } }
+  @keyframes kf-followtail { 0% { transform: translateX(-50px) rotate(0); } 55% { transform: translateX(50px) rotate(0); } 72% { transform: translateX(50px) rotate(16deg); } 100% { transform: translateX(50px) rotate(0); } }
+  .d-squash { --anim: kf-squash; --dur: 1.3s; --count: infinite; --ease: cubic-bezier(.5,0,.5,1); transform-origin: bottom; }
+  @keyframes kf-squash {
+    0% { transform: translateY(-44px) scale(1,1); }
+    45% { transform: translateY(0) scale(1,1); }
+    52% { transform: translateY(6px) scale(1.4,.55); }
+    60% { transform: translateY(0) scale(1,1); }
+    100% { transform: translateY(-44px) scale(.9,1.15); }
+  }
+  .d-perceived { --anim: kf-perceived; --dur: 2s; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-perceived { 0%,8% { transform: scale(1); filter: brightness(1); } 16% { transform: scale(.9); filter: brightness(.7); } 30%,100% { transform: scale(1); filter: brightness(1); } }
+  .d-freq { --anim: kf-freq; --dur: 1.4s; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-freq { 0%,70%,100% { opacity: .55; transform: scale(1); } 12% { opacity: 1; transform: scale(1.04); } }
+  .d-spatial { --anim: kf-spatial; --dur: 1.8s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.5,0,.2,1); }
+  @keyframes kf-spatial { from { transform: translateX(-46px); } to { transform: translateX(46px); } }
+  .d-hwaccel { --anim: kf-hw; --dur: 1.4s; --dir: alternate; --count: infinite; --ease: cubic-bezier(.4,0,.2,1); }
+  @keyframes kf-hw { from { transform: translateX(-40px) scale(.85); } to { transform: translateX(40px) scale(1.05); } }
+  .d-reduced { --anim: kf-fade; --dur: 1.6s; --dir: alternate; --count: infinite; }
+
+  /* slot markers */
+  .slots { position: absolute; inset: 0; display: grid; place-items: center; }
+  .slot-row { display: flex; gap: 60px; }
+  .slot { width: 44px; height: 44px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.12); }
+
+  /* target marker */
+  .target { width: 30px; height: 30px; border-radius: 8px; border: 1px dashed rgba(132,227,173,.4); }
+
+  /* tiny svg */
+  svg.draw { width: 92px; height: 70px; }
+  svg.draw path { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+
+  footer {
+    max-width: 1180px; margin: 0 auto; padding: 30px 28px 60px;
+    border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 12px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  footer a { color: var(--ink-mute); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    body:not(.force-motion) .anim { animation: none !important; }
+    body:not(.force-motion) .stage::before { animation: none; }
+    .rm-note { display: inline !important; }
+  }
+  .rm-note { display: none; color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <span class="dotmark"></span>
+      <h1>Animation Vocabulary</h1>
+      <span class="count mono" id="count"></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="hint">Hover a card to play <span class="kbd mono">hover</span></span>
+    <button class="toggle" id="loopBtn" aria-pressed="false">
+      <span class="sw"></span>
+      <span id="loopLabel">Play all (loop)</span>
+    </button>
+  </div>
+</header>
+
+<div class="intro">
+  <div class="eyebrow mono">Motion reference</div>
+  <h2>Every pattern in the animation lexicon, demonstrated.</h2>
+  <p>
+    Ninety-one named techniques from the
+    <a href="https://animations.dev/vocabulary" target="_blank" rel="noopener">animations.dev vocabulary</a>,
+    each with a live example. Hover any card to play its motion once. Flip the toggle to run them all on a loop.
+    <span class="rm-note">Your system requests reduced motion, so loops are paused. Use the toggle to opt in.</span>
+  </p>
+</div>
+
+<main id="app"></main>
+
+<footer>
+  <span>Reference for educational use. Pattern names and definitions from</span>
+  <a href="https://animations.dev/vocabulary" target="_blank" rel="noopener">animations.dev/vocabulary</a>
+  <span>· styled after the OpenAI Codex aesthetic.</span>
+</footer>
+
+<script>
+// ---- digit strips for tickers ----
+const digits10 = Array.from({length:11},(_,i)=>`<span>${i%10}</span>`).join("");
+const tabStrip = ["1,204","1,318","1,425","1,536"].map(n=>`<span>${n}</span>`).join("");
+
+const DATA = [
+  { cat: "Entrances & Exits", items: [
+    { n:"Fade in / Fade out", d:"Element appears or disappears by changing opacity.", h:`<i class="obj anim d-fade"></i>` },
+    { n:"Slide in", d:"Element moves into view from off-screen edges to introduce new content.", h:`<i class="obj anim d-slide"></i>` },
+    { n:"Scale in", d:"Element grows from smaller to full size as it appears, often paired with a fade.", h:`<i class="obj anim d-scalein"></i>` },
+    { n:"Pop in", d:"Arrives with a bouncy overshoot for playful, attention-grabbing entrances.", h:`<i class="obj anim d-pop"></i>` },
+    { n:"Reveal", d:"Content gradually uncovers through animated masks or clipping paths.", h:`<i class="obj anim d-reveal" style="width:104px"></i>` },
+    { n:"Enter / Exit", d:"The animation an element plays when it is added to or removed from the screen.", h:`<i class="obj anim d-enterexit"></i>` },
+  ]},
+  { cat: "Sequencing & Timing", items: [
+    { n:"Keyframes", d:"Defined points (0%, 50%, 100%) that the browser fills the gaps between.", h:`<i class="obj anim d-keys"></i><span class="lbl">0 · 50 · 100</span>` },
+    { n:"Interpolation / Tween", d:"Generates the intermediate frames for smooth, continuous motion between values.", h:`<span class="stack" style="justify-content:space-between;flex-direction:row;padding:0 30px"><i class="dot ghost"></i><i class="dot ghost"></i></span><i class="dot anim d-tween" style="position:absolute;left:30px"></i>`, s:"lead" },
+    { n:"Stagger", d:"Animate several items one after another with a small delay, creating a cascade.", h:`<span class="row"><i class="bar anim d-stag" style="--delay:0s;height:48px"></i><i class="bar anim d-stag" style="--delay:.08s;height:34px"></i><i class="bar anim d-stag" style="--delay:.16s;height:56px"></i><i class="bar anim d-stag" style="--delay:.24s;height:28px"></i><i class="bar anim d-stag" style="--delay:.32s;height:44px"></i></span>` },
+    { n:"Orchestration", d:"Coordinate multiple animations so they feel unified and intentional.", h:`<span class="row" style="gap:12px"><i class="obj anim d-orch" style="--delay:0s;width:34px;height:34px"></i><i class="obj anim d-orch" style="--delay:.1s;width:34px;height:34px"></i><i class="obj anim d-orch" style="--delay:.2s;width:34px;height:34px"></i></span>` },
+    { n:"Delay", d:"Time before an animation begins, used to build anticipation and sequence elements.", h:`<span class="stack" style="flex-direction:row;gap:14px;justify-content:flex-start;padding-left:30px"><i class="dot anim d-delay" style="--delay:0s"></i><i class="dot anim d-delay" style="--delay:.45s;background:#9a9a9a;box-shadow:none"></i></span>`, s:"lead" },
+    { n:"Duration", d:"How long an animation takes from start to finish.", h:`<span class="stack" style="flex-direction:column;gap:16px;align-items:flex-start;padding-left:30px"><i class="dot anim d-dur" style="--dur:.6s"></i><i class="dot anim d-dur" style="--dur:1.6s;background:#9a9a9a;box-shadow:none"></i></span>`, s:"lead" },
+    { n:"Fill mode", d:"Whether an element keeps its first or last frame's styles before or after running.", h:`<i class="obj anim d-fill"></i><span class="lbl">forwards</span>`, s:"lead" },
+    { n:"Stepped animation", d:"Motion divided into discrete intervals rather than a smooth transition.", h:`<i class="dot anim d-step"></i>`, s:"lead" },
+  ]},
+  { cat: "Movement & Transforms", items: [
+    { n:"Translate", d:"Move an element horizontally or vertically.", h:`<i class="obj anim d-translate"></i>` },
+    { n:"Scale", d:"Make an element bigger or smaller.", h:`<i class="obj anim d-scale"></i>` },
+    { n:"Rotate", d:"Spin an element around a point.", h:`<i class="obj anim d-rotate"></i>` },
+    { n:"Skew", d:"Slant an element along the X or Y axis, shearing it out of its rectangular shape.", h:`<i class="obj anim d-skew"></i>` },
+    { n:"3D tilt / Flip", d:"Rotate in 3D space to create depth effects.", h:`<span class="scene3d"><i class="obj anim d-flip"></i></span>` },
+    { n:"Perspective", d:"Controls 3D depth intensity; lower values exaggerate the spatial effect.", h:`<span class="scene3d"><i class="obj anim d-persp"></i></span>` },
+    { n:"Transform origin", d:"The anchor point a scale or rotation grows or spins from.", h:`<i class="obj anim d-origin origin-tl"></i><span class="lbl">origin: top left</span>` },
+    { n:"Origin-aware animation", d:"Element transforms from its trigger rather than from its own center.", h:`<i class="obj anim d-originaware origin-br"></i><span class="lbl lbl-r" style="left:auto;right:12px;bottom:14px">▢ trigger</span>` },
+  ]},
+  { cat: "Transitions Between States", items: [
+    { n:"Crossfade", d:"One element fades out as another fades in, in the same spot.", h:`<span class="stack"><i class="obj anim d-cf-a"></i></span><span class="stack"><i class="obj anim d-cf-b" style="background:linear-gradient(155deg,#84e3ad,#3a9d6b)"></i></span>` },
+    { n:"Continuity transition", d:"Visually connects before and after states to keep the user oriented.", h:`<i class="obj anim d-continuity"></i>` },
+    { n:"Morph", d:"One shape smoothly turns into another, like the Dynamic Island.", h:`<i class="obj anim d-morph" style="background:#e9e9e9"></i>` },
+    { n:"Shared element transition", d:"An element travels and transforms from one position into another, like a thumbnail into a card.", h:`<i class="obj anim d-shared"></i>` },
+    { n:"Layout animation", d:"Position or size changes animate smoothly instead of snapping.", h:`<span class="row" style="align-items:stretch;gap:8px;height:46px;width:160px"><i class="anim d-layout" style="background:var(--accent);border-radius:10px"></i><i style="flex:1;background:#2a2a2a;border-radius:10px;border:1px solid var(--obj-line)"></i></span>` },
+    { n:"Accordion / Collapse", d:"A section smoothly expands and collapses its height to show or hide content.", h:`<span class="accord"><div style="height:24px;border-radius:8px;background:#2a2a2a;border:1px solid var(--obj-line)"></div><div class="panel anim d-accordion" style="margin-top:6px;border-radius:8px;background:linear-gradient(155deg,#3a3a3a,#1a1a1a)"></div></span>` },
+    { n:"Direction-aware transition", d:"Navigation slides forward or backward depending on direction for spatial clarity.", h:`<i class="obj anim d-dir" style="width:80px"></i><span class="lbl">←  back</span>` },
+  ]},
+  { cat: "Scroll", items: [
+    { n:"Scroll reveal", d:"Elements fade or slide into place as they enter the viewport.", h:`<span class="row" style="gap:8px;align-items:stretch;height:54px"><i class="anim d-screveal" style="--delay:0s;width:14px;background:#3a3a3a;border-radius:7px"></i><i class="anim d-screveal" style="--delay:.12s;width:14px;background:#5a5a5a;border-radius:7px"></i><i class="anim d-screveal" style="--delay:.24s;width:14px;background:#e9e9e9;border-radius:7px"></i></span>` },
+    { n:"Scroll-driven animation", d:"An animation whose progress is tied directly to scroll position.", h:`<span style="width:148px;height:8px;border-radius:5px;background:#1c1c1c;overflow:hidden;border:1px solid var(--obj-line)"><i class="anim d-scdriven" style="display:block;height:100%;background:var(--accent)"></i></span><span class="lbl">scroll →</span>` },
+    { n:"Parallax", d:"Background and foreground move at different speeds while scrolling, creating depth.", h:`<i class="obj anim d-parallax-back" style="width:64px;height:64px;opacity:.4"></i><span class="stack"><i class="dot anim d-parallax-front"></i></span>` },
+    { n:"Page transition", d:"An animation that plays when moving between pages or routes.", h:`<i class="obj anim d-page" style="width:90px;height:60px"></i>` },
+    { n:"View transition", d:"The browser morphs between states while connecting matching elements.", h:`<i class="obj anim d-view"></i>` },
+  ]},
+  { cat: "Feedback & Interaction", items: [
+    { n:"Hover effect", d:"Visual change when the cursor moves over an element.", h:`<i class="obj anim d-hover"></i>` },
+    { n:"Press / Tap feedback", d:"A subtle scale-down when clicked, so it feels physical.", h:`<i class="obj anim d-press"></i>` },
+    { n:"Hold to confirm", d:"A progress indicator fills during a held press to confirm the action.", h:`<span style="width:130px;height:30px;border-radius:8px;background:#1c1c1c;overflow:hidden;border:1px solid var(--obj-line);position:relative"><i class="anim d-hold" style="position:absolute;inset:0;background:linear-gradient(90deg,#84e3ad,#3a9d6b)"></i><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-family:Geist Mono">hold</span></span>` },
+    { n:"Drag", d:"Moving an element by grabbing it, often with momentum when released. This one is draggable.", h:`<i class="obj" data-drag></i>`, interactive:true },
+    { n:"Drag to reorder", d:"Rearrange list items by dragging while others shift to accommodate.", h:`<span style="position:relative;width:120px;height:84px"><i class="anim d-reorder-a" style="position:absolute;top:0;left:0;right:0;height:24px;border-radius:8px;background:var(--accent)"></i><i class="anim d-reorder-b" style="position:absolute;top:30px;left:0;right:0;height:24px;border-radius:8px;background:#3a3a3a;border:1px solid var(--obj-line)"></i><i style="position:absolute;top:60px;left:0;right:0;height:24px;border-radius:8px;background:#2a2a2a;border:1px solid var(--obj-line)"></i></span>` },
+    { n:"Swipe to dismiss", d:"Dragging an element off-screen to close it, like a drawer or toast.", h:`<i class="obj anim d-swipe" style="width:120px;height:38px"></i>` },
+    { n:"Rubber-banding", d:"Resistance and snap-back when you drag past a boundary, the iOS overscroll feel.", h:`<span class="lbl lbl-r" style="left:auto;right:24px;top:50%;bottom:auto;transform:translateY(-50%);width:1px;height:40px;background:rgba(255,255,255,.15)"></span><i class="obj anim d-rubber"></i>` },
+    { n:"Shake / Wiggle", d:"A quick side-to-side jitter signaling an error or rejected input.", h:`<i class="obj anim d-shake" style="border-color:rgba(255,120,120,.5)"></i>` },
+    { n:"Ripple", d:"A circle expanding from the point of a tap, confirming the press.", h:`<span style="position:relative;display:grid;place-items:center"><i style="width:14px;height:14px;border-radius:50%;background:#555"></i><i class="anim d-ripple" style="position:absolute;width:30px;height:30px;border-radius:50%;background:var(--accent)"></i></span>` },
+  ]},
+  { cat: "Easing", items: [
+    { n:"Easing", d:"The rate at which an animation speeds up or slows down.", h:`<i class="dot anim d-ease"></i>`, s:"lead" },
+    { n:"Ease-out", d:"Starts fast, ends slow. The default for most UI and anything responding to the user.", h:`<i class="dot anim d-easeout"></i>`, s:"lead" },
+    { n:"Ease-in", d:"Accelerates gradually then finishes quickly; often feels sluggish for UI.", h:`<i class="dot anim d-easein"></i>`, s:"lead" },
+    { n:"Ease-in-out", d:"Slow, fast, slow. Good for elements already on screen moving from A to B.", h:`<i class="dot anim d-easeinout"></i>`, s:"lead" },
+    { n:"Linear", d:"Constant speed. Avoid for UI; reserve for spinners or marquees.", h:`<i class="dot anim d-linear"></i>`, s:"lead" },
+    { n:"Cubic-bezier", d:"A custom easing curve allowing precise control over acceleration.", h:`<i class="dot anim d-cubic"></i><span class="lbl">cubic-bezier(.34,1.56,.64,1)</span>`, s:"lead" },
+    { n:"Asymmetric easing", d:"Curves with different acceleration and deceleration rates feel more dynamic.", h:`<i class="dot anim d-asym"></i>`, s:"lead" },
+  ]},
+  { cat: "Spring Animations", items: [
+    { n:"Spring", d:"Motion driven by physics, tension, mass and damping, rather than a set duration.", h:`<i class="dot anim d-spring"></i>` },
+    { n:"Stiffness / Tension", d:"How strongly the spring pulls toward its target. Higher feels snappier.", h:`<i class="dot anim d-stiff"></i>` },
+    { n:"Damping", d:"How quickly a spring settles. Lower damping means more bounce and oscillation.", h:`<i class="dot anim d-damp"></i>` },
+    { n:"Mass", d:"How heavy the element feels. More mass makes it slower and more sluggish.", h:`<i class="obj anim d-mass"></i>` },
+    { n:"Bounce", d:"Physics-based overshooting that settles, adding energy and playfulness.", h:`<i class="dot anim d-bounce" style="width:26px;height:26px"></i>` },
+    { n:"Perceptual duration", d:"How long a spring feels finished, even though it keeps micro-settling underneath.", h:`<i class="dot anim d-perceptual"></i>` },
+    { n:"Momentum", d:"Motion that carries velocity, especially after a drag or interruption.", h:`<i class="dot anim d-momentum"></i>` },
+    { n:"Velocity", d:"How fast and in which direction an element moves; a spring carries it into the next motion.", h:`<i class="dot anim d-velocity"></i>` },
+    { n:"Interruptible animation", d:"Animation redirects mid-motion instead of completing first.", h:`<i class="dot anim d-interrupt"></i>` },
+  ]},
+  { cat: "Looping & Ambient Motion", items: [
+    { n:"Marquee", d:"Text or content that scrolls continuously in a loop.", h:`<span class="marquee-wrap"><span class="track anim d-marquee mono" style="font-size:13px;color:#cfcfcf">MOTION · TIMING · EASING · SPRING · STAGGER · MOTION · TIMING · EASING · SPRING · STAGGER · </span></span>` },
+    { n:"Loop", d:"An animation that repeats, a set number of times or infinitely.", h:`<i class="obj anim d-loop"></i>` },
+    { n:"Alternate (yoyo)", d:"A loop that plays forward then reverses each iteration, instead of jumping back.", h:`<i class="dot anim d-alt"></i>`, s:"lead" },
+    { n:"Orbit", d:"An element circling around another in a continuous path.", h:`<span class="orbit-c"><span class="center"></span><i class="dot d-orbit anim"></i></span>` },
+    { n:"Pulse", d:"A gentle repeating scale or opacity change to draw attention.", h:`<i class="dot anim d-pulse" style="width:24px;height:24px"></i>` },
+    { n:"Float", d:"A gentle up-and-down drift that makes a static element feel alive and weightless.", h:`<i class="obj anim d-float"></i>` },
+    { n:"Idle animation", d:"Subtle motion running while waiting for user interaction.", h:`<i class="obj anim d-idle"></i>` },
+  ]},
+  { cat: "Polish & Effects", items: [
+    { n:"Blur", d:"Softens elements or masks imperfections through blur filtering.", h:`<span class="txt anim d-blur">Aa</span>` },
+    { n:"Clip-path", d:"Clipping an element to a shape, used for reveals, masks and sliders.", h:`<i class="obj anim d-clip" style="background:var(--accent);width:60px;height:60px"></i>` },
+    { n:"Mask", d:"Reveal parts of an element using a shape or gradient, with soft fadeable edges.", h:`<span class="anim d-mask mono" style="font-size:15px;color:#e9e9e9">soft gradient mask</span>` },
+    { n:"Before / after slider", d:"A draggable divider that wipes between two overlaid images. Drag it.", h:`<span class="ba auto" data-slider><span class="layer before">before</span><span class="layer after anim">after</span><span class="handle"></span></span>`, interactive:true },
+    { n:"Line drawing", d:"An SVG path that draws itself in, like an invisible pen tracing it.", h:`<svg class="draw" viewBox="0 0 92 70"><path class="anim d-draw" pathLength="1" d="M6 50 C 22 6, 40 6, 46 36 S 70 66, 86 20"/></svg>` },
+    { n:"Text morph", d:"Character-by-character animation when text changes to emphasize new values.", h:`<span class="tmorph"><span class="col"><span class="anim d-tmorph">7</span></span><span class="col"><span class="anim d-tmorph" style="--delay:.1s">2</span></span><span class="col"><span class="anim d-tmorph" style="--delay:.2s">9</span></span></span>` },
+    { n:"Skeleton / Shimmer", d:"A placeholder with a moving sheen shown while content loads.", h:`<span class="shimmer"><span class="line anim d-shimmer"></span><span class="line short anim d-shimmer" style="--delay:.1s"></span><span class="line anim d-shimmer" style="--delay:.2s"></span></span>` },
+    { n:"Number ticker", d:"Digits rolling or counting up to a value.", h:`<span class="ticker"><span class="strip anim d-ticker">${digits10}</span></span>`, s:"" },
+    { n:"Tabular numbers", d:"Fixed-width digits so numbers do not shift around as they change.", h:`<span class="ticker tab"><span class="strip anim d-ticker-tab">${tabStrip}</span></span>` },
+    { n:"Typewriter", d:"Text appearing one character at a time, as if being typed.", h:`<span class="typer anim d-type">npm&nbsp;run&nbsp;animate</span>`, s:"lead" },
+  ]},
+  { cat: "Performance", items: [
+    { n:"Frame rate", d:"Frames drawn per second. Sixty per second is the baseline for smooth motion.", h:`<i class="obj anim d-fps"></i><span class="lbl">60 frames / second</span>` },
+    { n:"Jank", d:"Visible stutter when the browser drops frames and cannot keep up with the animation.", h:`<i class="dot anim d-jank"></i><span class="lbl">stutter</span>`, s:"lead" },
+    { n:"Dropped frame", d:"A frame the browser missed its deadline to draw, causing a tiny hitch in motion.", h:`<i class="dot anim d-drop"></i><span class="lbl">hitch →</span>`, s:"lead" },
+    { n:"Compositing", d:"The GPU moves elements on separate layers without recalculating layout or paint.", h:`<i class="obj anim d-comp-a" style="width:54px;height:30px;opacity:.6"></i><span class="stack"><i class="obj anim d-comp-b" style="width:54px;height:30px"></i></span>` },
+    { n:"will-change", d:"A CSS property signaling upcoming animation so the browser optimizes ahead of time.", h:`<i class="obj anim d-willchange"></i>` },
+    { n:"Layout thrashing", d:"Animating layout properties forces recalculation every frame, causing stutter.", h:`<i class="obj anim d-thrash" style="border-color:rgba(255,120,120,.5)"></i>` },
+  ]},
+  { cat: "Principles to Know", items: [
+    { n:"Purposeful animation", d:"Motion should orient, give feedback or show relationships, not just decorate.", h:`<span class="stack" style="justify-content:flex-end;padding-right:30px"><span class="target"></span></span><i class="dot anim d-purpose"></i>` },
+    { n:"Anticipation", d:"A small setup movement preceding the main action hints at the coming motion.", h:`<i class="obj anim d-anticip"></i>`, s:"lead" },
+    { n:"Follow-through", d:"Parts keep moving and settle slightly after the main motion stops, adding weight.", h:`<i class="obj anim d-follow-lead" style="width:30px;height:30px"></i><span class="stack"><i class="obj anim d-follow-tail" style="width:14px;height:30px;transform-origin:left center;margin-left:30px"></i></span>` },
+    { n:"Squash & stretch", d:"Deforming an element as it moves to convey weight, speed and flexibility.", h:`<i class="dot anim d-squash" style="width:30px;height:30px"></i>` },
+    { n:"Perceived performance", d:"Animations make interfaces feel faster despite the actual performance.", h:`<i class="obj anim d-perceived"></i>` },
+    { n:"Frequency of use", d:"The more often a user sees an animation, the shorter and subtler it should be.", h:`<i class="obj anim d-freq"></i>` },
+    { n:"Spatial consistency", d:"Animate so an element keeps its identity and position across states.", h:`<span class="slots"><span class="slot-row"><span class="slot"></span><span class="slot"></span></span></span><i class="obj anim d-spatial" style="width:40px;height:40px"></i>` },
+    { n:"Hardware acceleration", d:"Animating transform and opacity lets the GPU keep motion smooth.", h:`<i class="obj anim d-hwaccel"></i>` },
+    { n:"Reduced motion", d:"Respect user preferences by minimizing or removing animations.", h:`<i class="obj anim d-reduced"></i><span class="lbl">opacity only</span>` },
+  ]},
+];
+
+// ---- render ----
+const app = document.getElementById("app");
+let total = 0;
+const roman = n => String(n).padStart(2,"0");
+DATA.forEach((group, gi) => {
+  const sec = document.createElement("section");
+  sec.innerHTML = `<div class="sec-head"><span class="idx mono">${roman(gi+1)}</span><h3>${group.cat}</h3><span class="num mono">${group.items.length}</span></div>`;
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  group.items.forEach(it => {
+    total++;
+    const card = document.createElement("div");
+    card.className = "card";
+    const tag = it.interactive ? "drag" : "css";
+    card.innerHTML = `
+      <div class="stage ${it.s||""}">${it.h}</div>
+      <div class="meta">
+        <div class="name">${it.n}<span class="tag mono">${tag}</span></div>
+        <div class="desc">${it.d}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  app.appendChild(sec);
+});
+document.getElementById("count").textContent = total + " patterns";
+
+// ---- hover-to-play: restart cleanly on each enter, reset on leave ----
+document.querySelectorAll(".card").forEach(card => {
+  card.addEventListener("mouseenter", () => {
+    if (document.body.classList.contains("loop-all")) return;
+    card.classList.remove("run");
+    void card.offsetWidth; // reflow to restart animations
+    card.classList.add("run");
+  });
+  card.addEventListener("mouseleave", () => {
+    if (document.body.classList.contains("loop-all")) return;
+    card.classList.remove("run");
+  });
+});
+
+// ---- play all / loop toggle ----
+const btn = document.getElementById("loopBtn");
+const label = document.getElementById("loopLabel");
+btn.addEventListener("click", () => {
+  const on = document.body.classList.toggle("loop-all");
+  document.body.classList.add("force-motion"); // honor explicit opt-in over reduced-motion
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  label.textContent = on ? "Stop loop" : "Play all (loop)";
+  if (!on) {
+    document.body.classList.remove("force-motion");
+    document.querySelectorAll(".card.run").forEach(c => c.classList.remove("run"));
+  }
+});
+
+// ---- interactive: before/after slider ----
+document.querySelectorAll("[data-slider]").forEach(ba => {
+  const after = ba.querySelector(".after");
+  let dragging = false;
+  const setPos = e => {
+    const r = ba.getBoundingClientRect();
+    const x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width;
+    const p = Math.max(0, Math.min(1, x)) * 100;
+    ba.classList.remove("auto");           // pause auto-wipe once the user takes over
+    after.style.animation = "none";
+    ba.style.setProperty("--pos", p + "%");
+  };
+  ba.addEventListener("pointerdown", e => { dragging = true; setPos(e); ba.setPointerCapture(e.pointerId); });
+  ba.addEventListener("pointermove", e => { if (dragging) setPos(e); });
+  window.addEventListener("pointerup", () => dragging = false);
+});
+
+// ---- interactive: drag with momentum-ish snap-back ----
+document.querySelectorAll("[data-drag]").forEach(el => {
+  let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  el.style.cursor = "grab";
+  el.style.touchAction = "none";
+  el.addEventListener("pointerdown", e => {
+    dragging = true; sx = e.clientX; sy = e.clientY;
+    el.style.transition = "none"; el.style.cursor = "grabbing";
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    ox = e.clientX - sx; oy = e.clientY - sy;
+    el.style.transform = `translate(${ox}px, ${oy}px)`;
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false; el.style.cursor = "grab";
+    el.style.transition = "transform .6s cubic-bezier(.34,1.4,.5,1)";
+    el.style.transform = "translate(0,0)";
+  };
+  window.addEventListener("pointerup", release);
+});
+</script>
+</body>
+</html>
